@@ -28,7 +28,7 @@ function sanitizeStatusText(text: string): string {
 }
 
 function installFooter(pi: ExtensionAPI, ctx: ExtensionContext) {
-	if (!ctx.hasUI) return;
+	if (ctx.mode !== "tui" || !ctx.hasUI) return;
 
 	ctx.ui.setFooter((tui, theme, footerData) => {
 		const unsubscribeBranch = footerData.onBranchChange(() => tui.requestRender());
