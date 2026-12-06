@@ -1,5 +1,6 @@
 [tools]
 codex = "latest"
+delta = "latest"
 go = "latest"
 rust = "latest"
 node = "26.8.2"

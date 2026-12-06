@@ -18,6 +18,18 @@
     algorithm = histogram
     colorMoved = plain
     mnemonicPrefix = true
+[pager]
+    diff = delta
+[delta]
+    side-by-side = 120
+    line-numbers = true
+    syntax-theme = Catppuccin Macchiato
+    dark = true
+    # Diff backgrounds from https://github.com/catppuccin/delta
+    minus-style = syntax "#4c3a4c"
+    minus-emph-style = bold syntax "#6a485a"
+    plus-style = syntax "#3e4b4c"
+    plus-emph-style = bold syntax "#51655a"
 [commit]
     verbose = true
 [column]
