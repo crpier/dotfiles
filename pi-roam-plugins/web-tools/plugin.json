@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "crpier.web-tools",
+  "title": "Web search and fetch",
+  "description": "Search via Exa and Tavily and read public pages without a browser.",
+  "version": "0.1.0",
+  "requires": ["pi.harness"]
+}

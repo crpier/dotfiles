@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  block-size: clamp(20rem, 62dvh, 37rem);
+  block-size: 16rem;
   margin-block: 0.75rem 0.5rem;
   overflow: hidden;
 }
@@ -10,4 +10,14 @@
   flex: 1;
   min-block-size: 0;
   min-inline-size: 0;
+}
+
+/* A one-version embed has nowhere to navigate. Keep errors and real version navigation visible. */
+.preview [data-html-widgets-view] > :has(> [data-html-widgets-older]:disabled):has(> [data-html-widgets-newer]:disabled) {
+  &:not(:has(> [data-html-widgets-errors])) {
+    display: none;
+  }
+  & > :is([data-html-widgets-older], [data-html-widgets-version], [data-html-widgets-newer]) {
+    display: none;
+  }
 }

@@ -19,6 +19,7 @@ layout is specific to my two LG displays.
 | `voxtype` | Dictation configuration at `~/.config/voxtype/config.toml` |
 | `agent` | Whole skills directory linked under `~/.agents/skills/personal` |
 | `pi-extensions` | Whole extensions directory linked at `~/.pi/agent/extensions` |
+| [`pi-roam-plugins`](pi-roam-plugins/) | Portable Pi Roam profile and plugin source; applied separately from Omarchy deployment |
 
 Hyprland's main `~/.config/hypr/hyprland.lua` loader is **not managed here**.
 Omarchy supplies it and loads the personal overrides after its defaults. Nothing

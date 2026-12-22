@@ -1,0 +1,15 @@
+{
+  "release": "1.10.0",
+  "build": "202612211633",
+  "folders": [
+    "cache-miss",
+    "inline-widgets",
+    "macchiato",
+    "session-naming",
+    "threads",
+    "turn-bell",
+    "turn-stats",
+    "web-tools"
+  ],
+  "off": ["pi.radius"]
+}
