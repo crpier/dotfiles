@@ -1,0 +1,14 @@
+.error {
+	position: fixed;
+	z-index: 20;
+	inset-block-end: 1rem;
+	inset-inline-end: 1rem;
+	max-inline-size: min(32rem, calc(100vw - 2rem));
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-gap-small);
+	background: var(--semantic-color-background-fill-primary);
+	border: 1px solid var(--semantic-color-border-primary);
+	border-radius: var(--semantic-dimension-radius-medium);
+}

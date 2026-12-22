@@ -1,0 +1,53 @@
+.popup {
+	min-inline-size: 9rem;
+}
+
+.line {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-large, 1.5rem);
+}
+
+.detail {
+	color: var(--semantic-color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.separator {
+	margin-block: var(--semantic-dimension-space-gap-x-small);
+}
+
+/* As Elanor's menu item, which can't open a submenu. */
+.branch {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-sizing: border-box;
+	inline-size: 100%;
+	padding-block: var(--semantic-dimension-space-control-padding-block-small);
+	padding-inline: calc(var(--semantic-dimension-space-control-padding-inline-x-small) * 2)
+		var(--semantic-dimension-space-control-padding-inline-x-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	outline: 0;
+	color: var(--semantic-color-text-primary);
+	white-space: nowrap;
+	cursor: default;
+	user-select: none;
+}
+
+.branch:is([data-highlighted], [data-popup-open]) {
+	background: var(--semantic-color-background-fill-secondary-hover);
+}
+
+.branch > svg {
+	flex: none;
+	inline-size: 1.1em;
+	block-size: 1.1em;
+	color: var(--semantic-color-icon-secondary);
+}
+
+@media (forced-colors: active) {
+	.branch[data-highlighted] {
+		outline: var(--semantic-dimension-border-width-default) solid Highlight;
+	}
+}

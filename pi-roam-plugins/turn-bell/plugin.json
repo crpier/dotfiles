@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "crpier.turnbell",
+  "version": "0.1.0",
+  "title": "Turn bell",
+  "description": "Opt-in desktop notifications when recent sessions finish answering while Roam is in the background.",
+  "requires": ["pi.sessions", "pi.preferences"]
+}

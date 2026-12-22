@@ -1,0 +1,91 @@
+/* Only the wrapper paints hover and selection across both lines. */
+.row {
+	position: relative;
+	min-inline-size: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+.row > div:has([data-coding-row]) {
+	position: static;
+	background: transparent !important; /* Override native hover and selected fills. */
+}
+.row:has([data-active]) {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+.place {
+	display: block;
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+	padding-block-end: var(--semantic-dimension-space-gap-x-small);
+	font: var(--semantic-typography-ui-tertiary);
+	color: var(--semantic-color-text-secondary);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.word {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+.word svg,
+.button svg {
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+}
+.word[data-tone="warning"] {
+	color: var(--semantic-color-text-primary);
+}
+.quick {
+	display: none;
+}
+.button {
+	color: var(--semantic-color-icon-secondary);
+}
+@media (hover: hover) and (width >= 48rem) {
+	.row {
+		--action-size: var(--semantic-dimension-size-small);
+	}
+	.row > div:has([data-coding-row]) {
+		min-block-size: var(--action-size);
+	}
+	/* Keep the same action target even for sessions without a named directory. */
+	.row:not(:has([data-thread-place])) {
+		padding-block-end: var(--action-size);
+	}
+	.place {
+		min-block-size: var(--action-size);
+		box-sizing: border-box;
+	}
+	.quick,
+	.row > div > span:last-child > span > span:has([data-coding-more]) {
+		position: absolute;
+		inset-block-end: 0;
+		inset-inline-end: var(--rail-row-end);
+		block-size: var(--action-size);
+		display: flex;
+		align-items: center;
+		opacity: 0;
+		pointer-events: none;
+		z-index: 1;
+	}
+	.row > .quick {
+		inset-inline-end: calc(var(--rail-row-end) + var(--action-size));
+	}
+	/* The native menu normally replaces the status. Both now have their own line. */
+	.row > div [data-coding-status],
+	.row > div [data-coding-status] + span {
+		opacity: 1 !important;
+	}
+	.row:is(:hover, :has(:focus-visible), :has([data-popup-open])):not(:has([data-coding-row][hidden])) {
+		& > .quick,
+		& > div > span:last-child > span > span:has([data-coding-more]) {
+			opacity: 1;
+			pointer-events: auto;
+		}
+		& > .place {
+			padding-inline-end: calc(var(--rail-row-end) + 3 * var(--action-size));
+		}
+		&:not(:has([data-active])) {
+			background: var(--semantic-color-background-fill-ghost-neutral-hover);
+		}
+	}
+}

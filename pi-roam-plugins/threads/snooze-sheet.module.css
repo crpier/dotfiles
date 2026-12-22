@@ -1,0 +1,45 @@
+/* A row's label ends at 70% of it, so what stands at the row's end is placed on the row. */
+.steps button {
+	position: relative;
+}
+
+.detail {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: var(--semantic-dimension-space-padding-small);
+	display: inline-flex;
+	align-items: center;
+	color: var(--semantic-color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.detail > svg {
+	inline-size: 1.25em;
+	block-size: 1.25em;
+}
+
+.own {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding: var(--semantic-dimension-space-padding-small, 1rem);
+}
+
+.field {
+	box-sizing: border-box;
+	inline-size: 100%;
+	padding: var(--semantic-dimension-space-gap-small);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-edge);
+	border-radius: var(--semantic-dimension-radius-small);
+	background: transparent;
+	color: inherit;
+	/* A phone zooms into a field with smaller text. */
+	font: inherit;
+	font-size: max(1rem, 16px);
+}
+
+.buttons {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--semantic-dimension-space-gap-small);
+}

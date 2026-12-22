@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "crpier.cachemiss",
+  "version": "0.1.0",
+  "title": "Cache miss warnings",
+  "description": "Show significant prompt-cache misses in the transcript, with estimated extra cost when available.",
+  "requires": ["pi.harness", "pi.transcript"]
+}

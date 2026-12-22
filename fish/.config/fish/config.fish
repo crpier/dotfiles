@@ -43,7 +43,8 @@ set -gx PNPM_HOME "$HOME/.local/share/pnpm"
 
 # General settings. --path avoids universal state and duplicate PATH entries.
 fish_add_path --path "$HOME/.local/bin" "$HOME/.cargo/bin" \
-    "$HOME/.opencode/bin" "$HOME/.bun/bin" "$PNPM_HOME"
+    "$HOME/.opencode/bin" "$HOME/.bun/bin" "$PNPM_HOME" \
+    "$HOME/.blood/bin"
 set -gx EDITOR nvim
 
 # Arch's mise package normally activates Fish through vendor_conf.d.
@@ -58,8 +59,9 @@ end
 
 
 # open stuff in text editor
-alias n "nvim"
-alias rn "uv run nvim"
+alias n "den"
+alias no "den --last-file"
+alias rn "uv run den"
 alias nconfig "nvim $HOME/.config/nvim/init.lua"
 alias nlconfig "nvim $HOME/.config/local_configs/nvim.lua"
 alias fconfig "nvim $HOME/.config/fish/config.fish"
@@ -115,20 +117,6 @@ abbr ur "uv run"
 
 # functions
 ## for neovim
-
-# Opens neovim on the last file that was edited
-function no
-  set last_file (
-      nvim --headless -u NONE \
-          +'lua io.write(vim.v.oldfiles[1] or "")' +q 2>/dev/null
-  )
-
-  if test -n "$last_file"; and test -f "$last_file"
-      nvim $last_file $argv
-  else
-      nvim $argv
-  end
-end
 
 
 ## for git

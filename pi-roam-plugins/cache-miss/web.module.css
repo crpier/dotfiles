@@ -1,0 +1,13 @@
+.warning {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5em;
+	font: var(--semantic-typography-ui-secondary);
+	color: var(--semantic-color-text-secondary);
+}
+
+.warning svg {
+	inline-size: 1em;
+	block-size: 1em;
+	vertical-align: -0.15em;
+}

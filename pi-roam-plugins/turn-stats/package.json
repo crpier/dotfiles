@@ -1,0 +1,9 @@
+{
+  "name": "@crpier/pi-roam-turn-stats",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "peerDependencies": { "@earendil-works/pi-roam": "^1.10.0" },
+  "devDependencies": { "@earendil-works/pi-roam": "1.10.0" },
+  "scripts": { "test": "node --test test/*.test.ts" }
+}

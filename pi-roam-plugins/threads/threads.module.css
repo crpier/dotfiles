@@ -1,0 +1,140 @@
+/* The rail as the coding app lays it out (its stylesheet is private; its `--rail-*` insets come from the app's frame),
+ * and the groups' own lines on the same grid. */
+.rail {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+	padding-inline: var(--rail-inset, 0px);
+	--rail-step: calc(var(--semantic-dimension-size-icon) + var(--semantic-dimension-space-control-gap-large));
+	--rail-group-gap: calc(var(--semantic-dimension-space-gap-small) + var(--semantic-dimension-space-gap-x-small));
+}
+
+/* The rail is at least as tall as its scroller, so the bottom groups have a bottom to stand at. The sidebar's scroller
+ * holds the rail in a box of its own, the phone's drawer holds it directly. */
+:has(> .rail) {
+	display: flex;
+	flex-direction: column;
+}
+
+:has(> .rail):not([data-coding-rail-scroll]) {
+	min-block-size: 100%;
+}
+
+.rail,
+.browse,
+.places {
+	flex: 1 0 auto;
+}
+
+.bottom {
+	margin-block-start: auto;
+	padding-block-end: var(--semantic-dimension-space-gap-small);
+}
+
+/* The Inbox has no header to end Pinned. */
+.groups:not(:empty) + .places {
+	margin-block-start: var(--rail-group-gap);
+}
+
+.actions {
+	gap: 0;
+	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+.groups:empty {
+	display: none;
+}
+.chevron > svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+/* New and what the header sections draw (Search), aligned with the rows below. */
+.actions [data-icon-start] {
+	justify-content: flex-start;
+	gap: var(--semantic-dimension-space-control-gap-large);
+	min-inline-size: 0;
+	padding-inline-start: var(--rail-row-start);
+	color: var(--semantic-color-text-secondary);
+}
+
+.actions [data-icon-start] svg,
+.new [data-icon-button] {
+	color: var(--semantic-color-icon-secondary);
+}
+
+.new {
+	flex: none;
+	gap: 0;
+	padding-inline-end: var(--rail-row-end);
+}
+
+.new .newButton {
+	flex: 1;
+}
+.rail :is(ul, .list) {
+	gap: 0;
+}
+.groups {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.fold {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	inline-size: 100%;
+	min-block-size: var(--semantic-dimension-size-medium);
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+	--semantic-color-background-fill-ghost-hover: var(--semantic-color-background-fill-ghost-neutral-hover);
+	--semantic-color-background-fill-ghost-active: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.fold {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+/* At the line's end, beside the arrow. */
+.count {
+	margin-inline-start: auto;
+	color: var(--semantic-color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+	display: inline-flex;
+	margin-inline-start: auto;
+	inline-size: var(--semantic-dimension-size-icon);
+	block-size: var(--semantic-dimension-size-icon);
+	transition: rotate var(--semantic-transition-movement-disclosure);
+}
+
+.count + .chevron {
+	margin-inline-start: 0;
+}
+
+[aria-expanded="false"] .chevron {
+	rotate: -90deg;
+}
+
+.note {
+	display: block;
+	padding-inline: var(--rail-row-start) var(--rail-row-end);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+.more {
+	color: var(--semantic-color-text-secondary);
+}
+
+@media (width < 48rem) {
+	.fold,
+	.actions [data-icon-start] {
+		min-block-size: var(--semantic-dimension-size-large);
+		font: var(--semantic-typography-ui-primary);
+	}
+}

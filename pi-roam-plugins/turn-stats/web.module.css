@@ -1,0 +1,18 @@
+.summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.55em;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.summary > * {
+	white-space: nowrap;
+}
+
+.summary > * + *::before {
+	content: "·" / "";
+	margin-inline-end: 0.55em;
+}

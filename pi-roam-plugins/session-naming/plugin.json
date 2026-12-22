@@ -1,0 +1,8 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "crpier.session-naming",
+  "version": "0.1.0",
+  "title": "Session naming",
+  "description": "Generate a session title after three prompts or from the session’s row menu.",
+  "requires": ["pi.sessions", "pi.harness", "pi.coding"]
+}

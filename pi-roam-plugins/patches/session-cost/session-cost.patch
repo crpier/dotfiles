@@ -1,0 +1,288 @@
+--- a/plugins/transcript/figures.tsx
++++ b/plugins/transcript/figures.tsx
+@@ -1,10 +1,9 @@
+-// The figures below the composer: how full the context is, the newest request's cache hit rate, the conversation cost.
+-// All from committed state: they render once per commit, never per streamed token, and the spend is summed once per
+-// ledger. The context's size is "–" while the reader's earlier messages aren't loaded: Durable's measure is in an
+-// answer further back. A narrow composer (a phone's) shows the context's meter without its figure and hides the cache
+-// hit rate, so the model picker beside them keeps room: the context's popover then shows the cache's detail below its
+-// own.
++// The figures below the composer: context size, the newest request's cache hit rate and total session spend.
++// Spend sums committed ledgers, once per conversation; context, cache and the detailed cost are for the current conversation.
++// On a narrow composer, the context popover also shows cache details.
+ 
++import type { SessionId } from "@earendil-works/pi-roam/v1";
++import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
+ import { Meter, Skeleton } from "@earendil-works/elanor-react";
+ import { Popover, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
+ import { type ReactNode, type RefObject, useMemo, useRef, useState, useSyncExternalStore } from "react";
+@@ -12,14 +11,19 @@
+ import type { ConversationModel } from "./conversation-model.ts";
+ import styles from "./figures.module.css";
+ import { costFigure, messages } from "./messages.ts";
++import { useSessionSpend } from "./session-spend.tsx";
+ 
+ /**
+  * The figures of `model`'s conversation; `size`: its model's context window (`null`: no model, `undefined`: loading).
+  */
+ export function ConversationFigures({
++	session,
++	conversation,
+ 	model,
+ 	size,
+ }: {
++	readonly session: SessionId;
++	readonly conversation: ConversationKey;
+ 	readonly model: ConversationModel;
+ 	readonly size: number | null | undefined;
+ }) {
+@@ -32,12 +36,14 @@
+ 	// What a view that isn't there or isn't current says is the transcript's: the figures wait for a current one.
+ 	const loading = state !== "ready";
+ 	const rate = last === undefined ? null : (cacheHitRate(last) ?? null);
+-	const cost = spent?.cost.total ?? 0;
++	const sessionSpend = useSessionSpend(session, conversation, loading ? undefined : (spent?.cost.total ?? 0));
++	const { total } = sessionSpend;
+ 	const share = shareOf(context, size);
+ 	const semantic = share === undefined || share < 0.8 ? "neutral" : share < 0.95 ? "warning" : "negative";
+ 	const cacheTrigger = useRef<HTMLButtonElement>(null);
+ 	return (
+ 		<div className={styles.figures} data-composer-figures="">
++			{sessionSpend.followers}
+ 			<Figure
+ 				detail={
+ 					<>
+@@ -87,12 +93,30 @@
+ 				</Shown>
+ 			</Figure>
+ 			<Figure
+-				detail={<CostDetail last={last} spent={spent} />}
++				detail={
++					<>
++						<section className={styles.section}>
++							<header className={styles.head}>
++								<Popover.Title>{t("sessionCostTitle")}</Popover.Title>
++								<span className={styles.headline}>{total === undefined ? t("noFigure") : t("money", total)}</span>
++							</header>
++							{sessionSpend.unavailable ? <p>{t("sessionCostUnavailable")}</p> : null}
++							<dl className={`${styles.rows} ${styles.agentCosts}`}>
++								{sessionSpend.rows.map((row) => (
++									<Foot key={row.conversation} label={row.name}>
++										{row.dollars == null ? t("noFigure") : t("money", row.dollars)}
++									</Foot>
++								))}
++							</dl>
++						</section>
++						<CostDetail last={last} spent={spent} loading={loading} />
++					</>
++				}
+ 				kind="cost"
+-				name={loading ? t("costName") : t("costFigureName", cost)}
++				name={total === undefined ? t("sessionCostTitle") : t("sessionCostFigureName", total)}
+ 			>
+-				<Shown loading={loading} sample="$0.00">
+-					{costFigure(t, cost)}
++				<Shown loading={sessionSpend.loading} sample="$0.00">
++					{total === undefined ? t("noFigure") : costFigure(t, total)}
+ 				</Shown>
+ 			</Figure>
+ 		</div>
+@@ -239,13 +263,13 @@
+ }
+ 
+ /** The cost in detail: the conversation's by kind (`spent`), the last answer's (`last`). */
+-function CostDetail({ last, spent }: { last: Usage | undefined; spent: Usage | undefined }) {
++function CostDetail({ last, spent, loading }: { last: Usage | undefined; spent: Usage | undefined; loading: boolean }) {
+ 	const { t } = useMessages(messages);
+ 	const cost = spent?.cost;
+ 	const part = (key: PartKey, label: string, value: number): Part => ({ key, label, value, shown: t("money", value) });
+ 	return (
+ 		<Section
+-			figure={t("money", cost?.total ?? 0)}
++			figure={loading ? t("noFigure") : t("money", cost?.total ?? 0)}
+ 			foot={<Foot label={t("costLast")}>{last === undefined ? t("noFigure") : t("money", last.cost.total)}</Foot>}
+ 			parts={[
+ 				part("input", t("costInput"), cost?.input ?? 0),
+@@ -253,7 +277,7 @@
+ 				part("read", t("costCacheRead"), cost?.cacheRead ?? 0),
+ 				part("written", t("costCacheWrite"), cost?.cacheWrite ?? 0),
+ 			]}
+-			title={<Popover.Title>{t("costTitle")}</Popover.Title>}
++			title={<h3 className={styles.heading}>{t("costTitle")}</h3>}
+ 			whole={cost?.total ?? 0}
+ 		/>
+ 	);
+--- a/plugins/transcript/figures.module.css
++++ b/plugins/transcript/figures.module.css
+@@ -274,3 +274,18 @@
+ .of {
+ 	color: var(--semantic-color-text-secondary);
+ }
++
++/* Large sessions still leave space for the current conversation's breakdown. */
++.agentCosts {
++	max-block-size: min(14rem, 30vh);
++	overflow-y: auto;
++}
++
++.agentCosts dt {
++	min-inline-size: 0;
++	overflow-wrap: anywhere;
++}
++
++.agentCosts dd {
++	flex: none;
++}
+--- a/plugins/transcript/messages.ts
++++ b/plugins/transcript/messages.ts
+@@ -373,7 +373,10 @@
+ 		costCompact: (amount: number) => formatNumber(amount, KILODOLLARS),
+ 		costFigureName: (amount: number) => `Cost of this conversation: ${exactDollars(amount)}`,
+ 		costName: "Cost",
+-		costTitle: "Cost, this conversation",
++		sessionCostTitle: "Session cost",
++		sessionCostFigureName: (amount: number) => `Session cost: ${exactDollars(amount)}`,
++		sessionCostUnavailable: "The session total is unavailable because some usage could not be read.",
++		costTitle: "This conversation",
+ 		costInput: "Input",
+ 		costOutput: "Output",
+ 		costCacheRead: "Cache reads",
+--- a/plugins/transcript/session-composer.tsx
++++ b/plugins/transcript/session-composer.tsx
+@@ -197,7 +197,9 @@
+ 		() => (
+ 			<ComposerFooterView
+ 				BuiltIn={ComposerFooterImpl}
+-				figures={<ConversationFigures model={model} size={size} />}
++				figures={
++					<ConversationFigures key={session} session={session} conversation={conversation} model={model} size={size} />
++				}
+ 				location={<SessionLocation conversation={conversation} look="icon" session={session} />}
+ 				pickers={
+ 					<FooterPicker
+--- /dev/null
++++ b/plugins/transcript/conversation-spend.ts
+@@ -0,0 +1,13 @@
++import { obj, Session, SessionId, unknown } from "@earendil-works/pi-roam/v1";
++import { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
++import { transcriptPlugin } from "./plugin.ts";
++
++/** A conversation's committed ledger total (dollars), or null when the conversation is missing. */
++export const ConversationSpend = transcriptPlugin.remote("conversation-spend", {
++	version: 1,
++	params: { session: SessionId, conversation: ConversationKey },
++	hostAddress: ({ session }) => Session({ session }),
++	admission: obj({}),
++	state: { dollars: unknown() },
++	ticks: { read: { gives: ["dollars"] } },
++});
+--- /dev/null
++++ b/plugins/transcript/session-spend.tsx
+@@ -0,0 +1,72 @@
++import type { SessionId } from "@earendil-works/pi-roam/v1";
++import type { ConversationKey } from "@earendil-works/pi-roam/v1/harness";
++import { type ConversationInfo, type ConversationSetting, ROOT_MAIN } from "@earendil-works/pi-roam/v1/sessions";
++import { useHeld } from "@earendil-works/pi-roam/v1/web";
++import { useSessionAgent } from "@earendil-works/pi-roam/v1/web/sessions";
++import { useCallback, useLayoutEffect, useState } from "react";
++import { ConversationSpend } from "./conversation-spend.ts";
++
++const ROSTER = ["conversations", "settings", "main"] as const;
++const DOLLARS = ["dollars"] as const;
++
++type Agent = { readonly conversation: ConversationKey; readonly name: string };
++type AgentSpend = Agent & { readonly dollars: number | null | undefined };
++type Report = (conversation: ConversationKey, dollars: number | null | undefined) => void;
++
++export function useSessionSpend(session: SessionId, current: ConversationKey, conversationCost: number | undefined) {
++	const roster = useSessionAgent(session, ROSTER);
++	const [peers, setPeers] = useState<ReadonlyMap<ConversationKey, number | null>>(new Map());
++	const report = useCallback<Report>((conversation, dollars) => {
++		setPeers((before) => {
++			if (before.get(conversation) === dollars) return before;
++			const next = new Map(before);
++			if (dollars === undefined) next.delete(conversation);
++			else next.set(conversation, dollars);
++			return next;
++		});
++	}, []);
++	const agents = new Map<ConversationKey, Agent>();
++	if (roster.kind === "ready") {
++		const { main, conversations, settings } = roster.held.data as {
++			readonly main: ConversationKey | null;
++			readonly conversations: { readonly rows: readonly ConversationInfo[] };
++			readonly settings: { readonly rows: readonly ConversationSetting[] };
++		};
++		const root = main ?? ROOT_MAIN;
++		agents.set(root, { conversation: root, name: "Main agent" });
++		for (const row of conversations.rows) if (row.conversation !== root) agents.set(row.conversation, row);
++		// The settings contain registered agents, including archived ones and new agents not yet reported.
++		for (const row of settings.rows) {
++			if (row.name !== undefined && !agents.has(row.conversation)) {
++				agents.set(row.conversation, { conversation: row.conversation, name: row.name });
++			}
++		}
++	}
++	if (!agents.has(current)) agents.set(current, { conversation: current, name: "This conversation" });
++	const rows: AgentSpend[] = [...agents.values()].map((agent) => ({
++		...agent,
++		dollars: agent.conversation === current ? conversationCost : peers.get(agent.conversation),
++	}));
++	const unavailable = roster.kind === "unavailable" || roster.kind === "failed" || rows.some((row) => row.dollars === null);
++	const loading = !unavailable && (roster.kind === "loading" || rows.some((row) => row.dollars === undefined));
++	const total = loading || unavailable ? undefined : rows.reduce((sum, row) => sum + (row.dollars ?? 0), 0);
++	return {
++		rows, unavailable, loading, total,
++		followers: rows.filter((row) => row.conversation !== current).map(({ conversation }) => (
++			<PeerSpend key={conversation} conversation={conversation} report={report} session={session} />
++		)),
++	};
++}
++
++function PeerSpend({ session, conversation, report }: {
++	readonly session: SessionId;
++	readonly conversation: ConversationKey;
++	readonly report: Report;
++}) {
++	const hold = useHeld(ConversationSpend, { session, conversation }, DOLLARS);
++	const value = hold.kind === "ready" ? hold.held.data.dollars : undefined;
++	const dollars = hold.kind === "loading" ? undefined : typeof value === "number" && Number.isFinite(value) ? value : null;
++	useLayoutEffect(() => report(conversation, dollars), [report, conversation, dollars]);
++	useLayoutEffect(() => () => report(conversation, undefined), [report, conversation]);
++	return null;
++}
+--- /dev/null
++++ b/plugins/transcript/worker.ts
+@@ -0,0 +1,32 @@
++import { defineFacet } from "@earendil-works/pi-roam/v1";
++import { conversationId } from "@earendil-works/pi-roam/v1/harness";
++import { admitBySessionAccess, type ConversationView } from "@earendil-works/pi-roam/v1/worker";
++import { type OpenHarness, SessionHarness } from "@earendil-works/pi-roam/v1/worker/harness";
++import { spentOf, type UsageLedger } from "./conversation-figures.ts";
++import { ConversationSpend } from "./conversation-spend.ts";
++
++export default defineFacet((host) => {
++	host.serve(ConversationSpend, ({ conversation }, _principal, _admitted, self) => {
++		const harness = self.registry(SessionHarness);
++		self.retryOn(harness);
++		const id = conversationId(conversation);
++		// Only observe a minimal entry window; only the dollar total is sent to the page.
++		const view = self.follow(harness, async (open: OpenHarness, observer, ctx) => {
++			if ((await open.durable.conversation(id, ctx)) === undefined) return { value: null, detach: () => {} };
++			return open.durable.observeConversation(id, observer, ctx, { min: 1, max: 2 });
++		});
++		let previous: UsageLedger | undefined;
++		let dollars = 0;
++		return {
++			dollars: () => self.derive([view], ([value]) => {
++				if (value === null) return null;
++				const ledger = (value as ConversationView).docs["pi.usage"] as unknown as UsageLedger | undefined;
++				if (previous !== ledger) {
++					previous = ledger;
++					dollars = ledger === undefined ? 0 : spentOf(ledger).cost.total;
++				}
++				return dollars;
++			}),
++		};
++	}, { admit: admitBySessionAccess(ConversationSpend) });
++});
