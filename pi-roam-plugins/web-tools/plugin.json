@@ -3,6 +3,6 @@
   "name": "crpier.web-tools",
   "title": "Web search and fetch",
   "description": "Search via Exa and Tavily and read public pages without a browser.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "requires": ["pi.harness"]
 }

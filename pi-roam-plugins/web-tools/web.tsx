@@ -6,7 +6,7 @@ import { webPlugin } from "./plugin.ts";
 
 const messages = webPlugin.messages({ en: {
   title: "Web search and fetch",
-  note: "Agents can search through configured providers and read public pages without a browser.",
+  note: "Public queries go to Exa or Tavily. Public URLs go to Tavily, Exa or Jina, never directly to the site.",
   hidden: "Disabled here: agents here and below get no web search or fetch tools.",
   search: "Search the public web",
   fetch: "Read public web pages",

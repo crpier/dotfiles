@@ -1,6 +1,6 @@
 {
   "name": "crpier-web-tools",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +15,6 @@
     }
   },
   "dependencies": {
-    "ipaddr.js": "2.3.0",
-    "parse5": "8.0.0"
+    "ipaddr.js": "2.3.0"
   }
 }
