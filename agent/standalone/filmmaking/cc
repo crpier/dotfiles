@@ -1,0 +1,6 @@
+#!/bin/sh
+base=$(dirname "$0")
+case "$*" in
+ *stamps.c*|*stamps_*.c*) exec /usr/bin/clang -I"$WGPU_HOME/include" -Wno-deprecated-builtins "$@" ;;
+ *) exec /usr/bin/clang -I"$WGPU_HOME/include" -L"$base/wgpu-link" -Wno-unused-command-line-argument "$@" ;;
+esac

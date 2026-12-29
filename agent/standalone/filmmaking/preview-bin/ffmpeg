@@ -1,0 +1,14 @@
+#!/bin/bash
+# Private to the preview process. Preserve the standard Bloodshot SDR filters and audio.
+set -eu
+if [[ " $* " != *' -c:v libx264 '* ]]; then exec /usr/bin/ffmpeg "$@"; fi
+args=()
+while (($#)); do
+  case $1 in
+    -c:v) [[ $2 == libx264 ]] || exit 2; args+=(-c:v h264_nvenc -preset p5 -cq 15 -b:v 0); shift 2;;
+    -x264-params|-preset|-crf) shift 2;;
+    -movflags) args+=(-movflags +write_colr); shift 2;;
+    *) args+=("$1"); shift;;
+  esac
+done
+exec /usr/bin/ffmpeg "${args[@]}"

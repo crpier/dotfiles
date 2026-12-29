@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Invoke from an isolated Bloodshot root. Never silently fall back to x264.
+set -euo pipefail
+if [[ $# != 2 && $# != 4 ]] || [[ ! $1 =~ ^[[:alnum:]_]+$ || $2 != *.mp4 ]]; then
+  echo 'usage: preview FILM OUTPUT.mp4 [FROM TO] (e.g. f60 f360)' >&2; exit 2
+fi
+film=$1; out=$2
+[[ ! -e $out && ! -L $out ]] || { echo "Choose a fresh output: $out" >&2; exit 1; }
+source target/env
+range=()
+if [[ $# == 4 ]]; then range=(--from "$3" --to "$4"); fi
+mkdir -p -- "$(dirname -- "$out")"
+job=$(mktemp -d "$PWD/target/preview.XXXXXXXX")
+trap 'rm -f -- "$job/preview.mp4"; rmdir -- "$job" 2>/dev/null || true' EXIT
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+PATH="$here/preview-bin:$PATH" ./scripts/bloodshot render "$film" "$job/preview.mp4" --backend ffmpeg --crf 15 "${range[@]}"
+encoder=$(ffprobe -v error -select_streams v:0 -show_entries stream_tags=encoder -of csv=p=0 "$job/preview.mp4")
+[[ $encoder == *h264_nvenc* ]] || { echo "Unexpected preview encoder: $encoder" >&2; exit 1; }
+/usr/bin/ffmpeg -v error -n -i "$job/preview.mp4" -map 0 -c copy -movflags +faststart "$out"
+ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration:stream_tags=encoder -of csv=p=0 "$out"

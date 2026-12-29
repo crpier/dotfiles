@@ -17,7 +17,7 @@ layout is specific to my two LG displays.
 | `ghostty` | Ghostty config and `~/.config/xdg-terminals.list` default-terminal preference |
 | `fish` | Shell config with Fish's built-in Git prompt, and Catppuccin Macchiato theme |
 | `voxtype` | Dictation configuration at `~/.config/voxtype/config.toml` |
-| `agent` | Whole skills directory linked under `~/.agents/skills/personal` |
+| `agent` | `agent/skills` linked at `~/.agents/skills/personal`; `agent/standalone` skills linked individually under `~/.agents/skills` to preserve their direct paths |
 | `pi-extensions` | Whole extensions directory linked at `~/.pi/agent/extensions` |
 | [`pi-roam-plugins`](pi-roam-plugins/) | Portable Pi Roam profile and plugin source; applied separately from Omarchy deployment |
 

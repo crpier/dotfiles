@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ ${1:-} =~ ^[a-z][a-z0-9-]{0,40}$ && $# == 1 ]] || { echo 'Usage: new film-slug' >&2; exit 2; }
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+source "$HOME/.local/share/filmmaking/settings.bash"
+: "${FILM_REPO:?}" "${FILM_REV:?}" "${FILM_COMPILER:?}" "${WGPU_HOME:?}"
+id=$1-$(openssl rand -hex 4)
+dir=$HOME/.local/share/pi-worktrees/bloodshot/$id
+[[ -r $WGPU_HOME/lib/libwgpu_native.a && -x /usr/bin/clang && -x /usr/bin/ffmpeg ]] || { echo 'Local rendering dependencies missing' >&2; exit 1; }
+[[ -d "$HOME/.local/share/filmmaking/.toolchain/$FILM_COMPILER" ]] || { echo "Missing Blood compiler" >&2; exit 1; }
+git --git-dir="$FILM_REPO" worktree add -q -b "pi/$id" "$dir" "$FILM_REV" >&2
+cp -a --reflink=auto "$HOME/.local/share/filmmaking/.toolchain" "$HOME/.local/share/filmmaking/pkg" "$dir/"
+mkdir -p "$dir/target/wgpu-link"
+ln -s "$WGPU_HOME/lib/libwgpu_native.a" "$dir/target/wgpu-link/libwgpu_native.a"
+install -m 755 "$here/cc" "$here/ffmpeg" "$dir/target/"
+install -m 644 "$here/env" "$dir/target/"
+printf '%s\n' "$dir"

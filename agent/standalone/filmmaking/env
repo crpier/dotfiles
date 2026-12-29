@@ -1,0 +1,6 @@
+source "$HOME/.local/share/filmmaking/settings.bash" || return 1
+export WGPU_HOME="${WGPU_HOME:?}"
+export CPATH=$WGPU_HOME/include LIBRARY_PATH=$WGPU_HOME/lib LD_LIBRARY_PATH=$WGPU_HOME/lib PATH=$HOME/.local/bin:$PATH
+export CC=$PWD/target/cc
+export PATH=$PWD/target:$PATH
+export BLOOD_CC=$CC

@@ -19,7 +19,14 @@
     {"source": "voxtype/.config/voxtype/config.toml", "target": ".config/voxtype/config.toml"}
   ],
   "agent": [
-    {"source": "agent/skills", "target": ".agents/skills/personal"}
+    {"source": "agent/skills", "target": ".agents/skills/personal"},
+    {"source": "agent/standalone/blood", "target": ".agents/skills/blood"},
+    {"source": "agent/standalone/filmmaking", "target": ".agents/skills/filmmaking"},
+    {"source": "agent/standalone/roam-development", "target": ".agents/skills/roam-development"},
+    {"source": "agent/standalone/roam-reliability", "target": ".agents/skills/roam-reliability"},
+    {"source": "agent/standalone/swarm", "target": ".agents/skills/swarm"},
+    {"source": "agent/standalone/ui-taste", "target": ".agents/skills/ui-taste"},
+    {"source": "agent/standalone/visual-qa", "target": ".agents/skills/visual-qa"}
   ],
   "pi-extensions": [
     {"source": "pi-extensions", "target": ".pi/agent/extensions"}

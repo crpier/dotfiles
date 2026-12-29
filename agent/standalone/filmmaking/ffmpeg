@@ -1,0 +1,6 @@
+#!/bin/bash
+args=()
+while (($#)); do
+ if [[ $1 == -movflags && $2 == *faststart* ]]; then shift 2; else args+=("$1"); shift; fi
+done
+exec /usr/bin/ffmpeg "${args[@]}"

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -eu
+source "$HOME/.local/share/filmmaking/settings.bash"
+local=${FILM_VOICE_DIR:?}
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=4
+case ${1:-} in
+  read) exec "$local/run/q/bin/python" "$(dirname "$0")/read.py" "$local/run/design" "${@:2}" ;;
+  check) exec "$local/run/qa/bin/python" "$local/check2.py" "$(realpath -e "$2")" ;;
+  *) echo 'voice read SCRIPT.txt TAKE.wav [DIRECTION] | voice check TAKE.wav' >&2; exit 2;;
+esac
